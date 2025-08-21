@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Swagger UI Share URL - Interactive API Documentation</title>
+    <link
+      rel="stylesheet"
+      type="text/css"
+      href="https://cdn.jsdelivr.net/npm/swagger-ui-dist@5.10.3/swagger-ui.css"
+    />
+    <style>
+      html {
+        box-sizing: border-box;
+        overflow: -moz-scrollbars-vertical;
+        overflow-y: scroll;
+      }
+      *,
+      *:before,
+      *:after {
+        box-sizing: inherit;
+      }
+      body {
+        margin: 0;
+        background: #fafafa;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Roboto",
+          sans-serif;
+      }
+      .header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 30px 20px;
+        text-align: center;
+        margin-bottom: 0;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+      }
+      .header h1 {
+        margin: 0;
+        font-size: 2.8em;
+        font-weight: 300;
+        text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+      }
+      .header p {
+        margin: 15px 0 0 0;
+        opacity: 0.9;
+        font-size: 1.1em;
+        font-weight: 300;
+      }
+      .header .version {
+        background: rgba(255, 255, 255, 0.2);
+        padding: 5px 15px;
+        border-radius: 20px;
+        font-size: 0.9em;
+        margin-top: 10px;
+        display: inline-block;
+      }
+      .swagger-ui .topbar {
+        display: none;
+      }
+
+      /* Hide Swagger UI URL display */
+      .swagger-ui .scheme-container {
+        display: none;
+      }
+
+      .swagger-ui .servers {
+        display: none;
+      }
+
+      .swagger-ui .url {
+        display: none !important;
+      }
+      .swagger-ui .info .title {
+        color: #3b4151;
+      }
+      .swagger-ui .btn.execute {
+        background-color: #667eea;
+        border-color: #667eea;
+      }
+      .swagger-ui .btn.execute:hover {
+        background-color: #5a6fd8;
+        border-color: #5a6fd8;
+      }
+      .swagger-ui .opblock.opblock-post .opblock-summary-method {
+        background-color: #49cc90;
+      }
+      .swagger-ui .opblock.opblock-get .opblock-summary-method {
+        background-color: #61affe;
+      }
+      .swagger-ui .opblock.opblock-put .opblock-summary-method {
+        background-color: #fca130;
+      }
+      .swagger-ui .opblock.opblock-delete .opblock-summary-method {
+        background-color: #f93e3e;
+      }
+
+      /* Main Container Layout */
+      .main-container {
+        display: flex;
+        min-height: calc(100vh - 120px);
+        gap: 20px;
+        padding: 20px;
+      }
+
+      /* Specification Input Styles */
+      .spec-input-container {
+        background: white;
+        border-radius: 8px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        overflow: hidden;
+        flex: 0 0 400px;
+        height: fit-content;
+        position: sticky;
+        top: 20px;
+      }
+
+      .swagger-container {
+        flex: 1;
+        min-width: 0;
+      }
+
+      .spec-input-header {
+        background: #f8f9fa;
+        padding: 20px;
+        border-bottom: 1px solid #e9ecef;
+      }
+
+      .spec-input-header h3 {
+        margin: 0 0 10px 0;
+        color: #495057;
+        font-size: 1.3em;
+      }
+
+      .spec-input-header p {
+        margin: 0;
+        color: #6c757d;
+        font-size: 0.95em;
+      }
+
+      .spec-input-wrapper {
+        padding: 20px;
+      }
+
+      #spec-input {
+        width: 100%;
+        min-height: 200px;
+        padding: 15px;
+        border: 2px solid #e9ecef;
+        border-radius: 6px;
+        font-family: "Monaco", "Menlo", "Ubuntu Mono", monospace;
+        font-size: 13px;
+        line-height: 1.4;
+        resize: vertical;
+        transition: border-color 0.2s ease;
+      }
+
+      #spec-input:focus {
+        outline: none;
+        border-color: #667eea;
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+      }
+
+      .spec-input-buttons {
+        margin-top: 15px;
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      .btn {
+        padding: 10px 20px;
+        border: none;
+        border-radius: 6px;
+        font-size: 14px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        text-decoration: none;
+        display: inline-block;
+      }
+
+      .btn-primary {
+        background-color: #667eea;
+        color: white;
+      }
+
+      .btn-primary:hover {
+        background-color: #5a6fd8;
+        transform: translateY(-1px);
+      }
+
+      .btn-secondary {
+        background-color: #6c757d;
+        color: white;
+      }
+
+      .btn-secondary:hover {
+        background-color: #5a6268;
+        transform: translateY(-1px);
+      }
+
+      .btn-danger {
+        background-color: #dc3545;
+        color: white;
+      }
+
+      .btn-danger:hover {
+        background-color: #c82333;
+        transform: translateY(-1px);
+      }
+
+      .spec-input-info {
+        background: #e7f3ff;
+        padding: 15px 20px;
+        border-top: 1px solid #b3d9ff;
+      }
+
+      .spec-input-info p {
+        margin: 5px 0;
+        color: #0056b3;
+        font-size: 0.9em;
+      }
+
+      .spec-input-info strong {
+        color: #003d82;
+      }
+
+      .url-display {
+        background: #f8f9fa;
+        border: 1px solid #dee2e6;
+        border-radius: 6px;
+        padding: 15px;
+        margin-top: 15px;
+        word-break: break-all;
+      }
+
+      .url-display input {
+        width: 100%;
+        padding: 10px;
+        border: 1px solid #ced4da;
+        border-radius: 4px;
+        font-family: monospace;
+        font-size: 14px;
+        background: white;
+      }
+
+      .copy-btn {
+        background-color: #28a745;
+        color: white;
+        border: none;
+        padding: 8px 15px;
+        border-radius: 4px;
+        cursor: pointer;
+        margin-top: 10px;
+        font-size: 13px;
+      }
+
+      .copy-btn:hover {
+        background-color: #218838;
+      }
+
+      .copy-btn.copied {
+        background-color: #6c757d;
+      }
+
+      .footer {
+        text-align: center;
+        padding: 20px;
+        color: #666;
+        font-size: 0.9em;
+        border-top: 1px solid #e3e3e3;
+        margin-top: 40px;
+      }
+      .footer a {
+        color: #667eea;
+        text-decoration: none;
+      }
+      .footer a:hover {
+        text-decoration: underline;
+      }
+
+      /* Responsive Design */
+      @media (max-width: 768px) {
+        .main-container {
+          flex-direction: column;
+          padding: 10px;
+        }
+
+        .spec-input-container {
+          flex: none;
+          position: relative;
+          top: auto;
+        }
+
+        #spec-input {
+          min-height: 150px;
+        }
+
+        .spec-input-buttons {
+          justify-content: center;
+        }
+
+        .btn {
+          flex: 1;
+          min-width: 120px;
+        }
+      }
+
+      @media (max-width: 480px) {
+        .spec-input-buttons {
+          flex-direction: column;
+          align-items: stretch;
+        }
+
+        .btn {
+          margin-bottom: 10px;
+        }
+
+        .btn:last-child {
+          margin-bottom: 0;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="main-container">
+      <div class="spec-input-container">
+        <div class="spec-input-header">
+          <h3>📋 Paste Your OpenAPI Specification</h3>
+          <p>
+            Paste your YAML/JSON specification below and click "Load
+            Specification"
+          </p>
+        </div>
+        <div class="spec-input-wrapper">
+          <textarea
+            id="spec-input"
+            placeholder="Paste your OpenAPI specification here (YAML or JSON)..."
+          ></textarea>
+          <div class="spec-input-buttons">
+            <button id="load-spec-btn" class="btn btn-primary">
+              Load Specification
+            </button>
+            <button id="share-url-btn" class="btn btn-secondary">
+              Generate Shareable URL
+            </button>
+            <button id="clear-spec-btn" class="btn btn-danger">Clear</button>
+          </div>
+        </div>
+        <div class="spec-input-info">
+          <p>
+            <strong>💡 Tip:</strong> You can also load from a URL or paste the
+            specification directly.
+          </p>
+          <p>
+            <strong>🔗 Share:</strong> After loading, use "Generate Shareable
+            URL" to create a shareable link with the specification embedded.
+          </p>
+        </div>
+      </div>
+
+      <div class="swagger-container">
+        <div id="swagger-ui"></div>
+      </div>
+    </div>
+
+    <div class="footer">
+      <p>
+        Powered by
+        <a href="https://swagger.io/tools/swagger-ui/" target="_blank"
+          >Swagger UI</a
+        >
+      </p>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/swagger-ui-dist@5.10.3/swagger-ui-bundle.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/swagger-ui-dist@5.10.3/swagger-ui-standalone-preset.js"></script>
+    <script>
+      let swaggerUI = null;
+
+      // Function to load specification from text
+      function loadSpecFromText(specText) {
+        try {
+          // Destroy existing Swagger UI instance
+          if (swaggerUI) {
+            const swaggerContainer = document.getElementById("swagger-ui");
+            swaggerContainer.innerHTML = "";
+          }
+
+          // Create new Swagger UI instance
+          // For YAML, we can pass the text directly as 'url' using data URI
+          // For JSON, we can parse it first
+          let config;
+
+          if (
+            specText.trim().startsWith("openapi:") ||
+            specText.trim().startsWith("swagger:")
+          ) {
+            // It's YAML - use data URI
+            const dataUri =
+              "data:application/x-yaml;charset=utf-8," +
+              encodeURIComponent(specText);
+            config = {
+              url: dataUri,
+              dom_id: "#swagger-ui",
+            };
+          } else {
+            // Try to parse as JSON
+            const spec = JSON.parse(specText);
+            config = {
+              spec: spec,
+              dom_id: "#swagger-ui",
+            };
+          }
+
+          // Common configuration
+          swaggerUI = SwaggerUIBundle({
+            ...config,
+            deepLinking: true,
+            presets: [SwaggerUIBundle.presets.apis, SwaggerUIStandalonePreset],
+            plugins: [SwaggerUIBundle.plugins.DownloadUrl],
+            layout: "StandaloneLayout",
+            tryItOutEnabled: true,
+            docExpansion: "list",
+            defaultModelsExpandDepth: 2,
+            defaultModelExpandDepth: 2,
+            displayRequestDuration: true,
+            filter: true,
+            showExtensions: true,
+            showCommonExtensions: true,
+            validatorUrl: "none",
+            requestInterceptor: function (request) {
+              // You can add default headers here if needed
+              // request.headers['Authorization'] = 'Bearer YOUR_TOKEN';
+              return request;
+            },
+            responseInterceptor: function (response) {
+              // You can modify responses here if needed
+              return response;
+            },
+          });
+
+          // Keep the input container visible
+
+          showMessage("Specification loaded successfully!", "success");
+        } catch (error) {
+          showMessage("Error loading specification: " + error.message, "error");
+        }
+      }
+
+      // Function to generate shareable URL
+      function generateShareableURL() {
+        const specText = document.getElementById("spec-input").value.trim();
+        if (!specText) {
+          showMessage("Please paste a specification first", "error");
+          return;
+        }
+
+        try {
+          // URL encode the specification directly
+          const encodedSpec = encodeURIComponent(specText);
+          const currentURL = window.location.href.split("?")[0];
+          const shareableURL = `${currentURL}?spec=${encodedSpec}`;
+
+          // Display the URL
+          displayShareableURL(shareableURL);
+
+          showMessage("Shareable URL generated successfully!", "success");
+        } catch (error) {
+          showMessage("Error generating URL: " + error.message, "error");
+        }
+      }
+
+      // Function to display shareable URL
+      function displayShareableURL(url) {
+        // Remove existing URL display if any
+        const existingDisplay = document.querySelector(".url-display");
+        if (existingDisplay) {
+          existingDisplay.remove();
+        }
+
+        // Create URL display container
+        const urlDisplay = document.createElement("div");
+        urlDisplay.className = "url-display";
+        urlDisplay.innerHTML = `
+                    <h4>🔗 Shareable URL Generated!</h4>
+                    <p>Copy this URL to share your API specification:</p>
+                    <input type="text" value="${url}" readonly>
+                    <button class="copy-btn" onclick="copyToClipboard('${url}')">Copy URL</button>
+                `;
+
+        // Insert after the spec input container
+        document.querySelector(".spec-input-container").after(urlDisplay);
+      }
+
+      // Function to copy URL to clipboard
+      function copyToClipboard(text) {
+        navigator.clipboard
+          .writeText(text)
+          .then(function () {
+            const copyBtn = document.querySelector(".copy-btn");
+            copyBtn.textContent = "Copied!";
+            copyBtn.classList.add("copied");
+
+            setTimeout(() => {
+              copyBtn.textContent = "Copy URL";
+              copyBtn.classList.remove("copied");
+            }, 2000);
+          })
+          .catch(function (err) {
+            showMessage("Failed to copy: " + err, "error");
+          });
+      }
+
+      // Function to show messages
+      function showMessage(message, type) {
+        // Remove existing messages
+        const existingMessage = document.querySelector(".message");
+        if (existingMessage) {
+          existingMessage.remove();
+        }
+
+        // Create message element
+        const messageEl = document.createElement("div");
+        messageEl.className = `message message-${type}`;
+        messageEl.textContent = message;
+        messageEl.style.cssText = `
+                    position: fixed;
+                    top: 20px;
+                    right: 20px;
+                    padding: 15px 20px;
+                    border-radius: 6px;
+                    color: white;
+                    font-weight: 500;
+                    z-index: 1000;
+                    animation: slideIn 0.3s ease;
+                    background-color: ${
+                      type === "success" ? "#28a745" : "#dc3545"
+                    };
+                `;
+
+        // Add animation CSS
+        if (!document.querySelector("#message-styles")) {
+          const style = document.createElement("style");
+          style.id = "message-styles";
+          style.textContent = `
+                        @keyframes slideIn {
+                            from { transform: translateX(100%); opacity: 0; }
+                            to { transform: translateX(0); opacity: 1; }
+                        }
+                    `;
+          document.head.appendChild(style);
+        }
+
+        document.body.appendChild(messageEl);
+
+        // Remove message after 5 seconds
+        setTimeout(() => {
+          messageEl.remove();
+        }, 5000);
+      }
+
+      // Function to clear specification
+      function clearSpec() {
+        document.getElementById("spec-input").value = "";
+        const urlDisplay = document.querySelector(".url-display");
+        if (urlDisplay) {
+          urlDisplay.remove();
+        }
+        showMessage("Specification cleared", "success");
+      }
+
+      // Function to load specification from URL parameters
+      function loadSpecFromURL() {
+        const urlParams = new URLSearchParams(window.location.search);
+        const specParam = urlParams.get("spec");
+
+        if (specParam) {
+          try {
+            // Decode the specification directly from URL
+            const decodedSpec = decodeURIComponent(specParam);
+            document.getElementById("spec-input").value = decodedSpec;
+            loadSpecFromText(decodedSpec);
+            showMessage(
+              "Specification loaded from URL successfully!",
+              "success"
+            );
+          } catch (error) {
+            showMessage(
+              "Error loading specification from URL: " + error.message,
+              "error"
+            );
+          }
+        }
+      }
+
+      // Event listeners
+      window.onload = function () {
+        // Check if specification is provided via URL
+        loadSpecFromURL();
+
+        // Add event listeners
+        document
+          .getElementById("load-spec-btn")
+          .addEventListener("click", function () {
+            const specText = document.getElementById("spec-input").value.trim();
+            if (specText) {
+              loadSpecFromText(specText);
+            } else {
+              showMessage("Please paste a specification first", "error");
+            }
+          });
+
+        document
+          .getElementById("share-url-btn")
+          .addEventListener("click", generateShareableURL);
+        document
+          .getElementById("clear-spec-btn")
+          .addEventListener("click", clearSpec);
+      };
+    </script>
+  </body>
+</html>
