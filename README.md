@@ -7,6 +7,8 @@ An interactive Swagger UI tool that allows you to paste OpenAPI specifications a
 - **Paste & Load**: Simply paste your OpenAPI specification (YAML or JSON) and load it instantly
 - **Interactive Documentation**: Full-featured Swagger UI with try-it-out functionality
 - **Shareable URLs**: Generate shareable URLs that contain your entire API specification
+- **Smart Compression**: Automatically compresses URLs using deflate-raw algorithm to avoid browser length limits
+- **Backward Compatible**: Supports both compressed and uncompressed URL formats
 - **Responsive Design**: Works perfectly on desktop and mobile devices
 - **No Backend Required**: Everything runs client-side - no server needed
 
@@ -57,6 +59,26 @@ You can also trigger deployment manually:
 3. **Load the Specification**: Click "Load Specification" to render it with Swagger UI
 4. **Generate Shareable URL**: Click "Generate Shareable URL" to create a link that includes your specification
 5. **Share**: Copy the generated URL and share it with others
+
+## Smart Compression Technology
+
+This tool implements advanced URL compression using the **deflate-raw** algorithm, inspired by techniques from [leanrada.com](https://leanrada.com/notes/compressing-websites-into-urls/). The compression system:
+
+- **Automatically compresses** large OpenAPI specifications to avoid browser URL length limits
+- **Falls back gracefully** to uncompressed format when compression doesn't provide benefits
+- **Uses native browser APIs** (CompressionStream/DecompressionStream) for optimal performance
+- **Maintains backward compatibility** with uncompressed URLs
+- **Shows compression statistics** including size reduction percentage
+
+### Technical Details
+
+- **Compression**: Uses `CompressionStream` with `deflate-raw` algorithm
+- **Encoding**: Base64 encoding for URL safety
+- **Decompression**: Client-side using `DecompressionStream` API
+- **Fallback**: Automatic fallback to uncompressed format when needed
+- **URL Parameters**: 
+  - `?c=<compressed>` for compressed specifications
+  - `?spec=<uncompressed>` for legacy uncompressed specifications
 
 ## Supported Formats
 

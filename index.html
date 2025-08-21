@@ -356,6 +356,10 @@
             <strong>🔗 Share:</strong> After loading, use "Generate Shareable
             URL" to create a shareable link with the specification embedded.
           </p>
+          <p>
+            <strong>🗜️ Compression:</strong> URLs are automatically compressed using 
+            deflate-raw algorithm to avoid browser length limits and improve sharing.
+          </p>
         </div>
       </div>
 
@@ -448,8 +452,37 @@
         }
       }
 
-      // Function to generate shareable URL
-      function generateShareableURL() {
+      // Function to compress data using deflate-raw and base64 encode
+      async function compressData(data) {
+        try {
+          const compressed = await new Response(
+            new Blob([data])
+              .stream()
+              .pipeThrough(new CompressionStream('deflate-raw'))
+          ).arrayBuffer();
+          return btoa(String.fromCharCode(...new Uint8Array(compressed)));
+        } catch (error) {
+          console.error('Compression failed:', error);
+          return null;
+        }
+      }
+
+      // Function to decompress base64 encoded deflate-raw data
+      async function decompressData(base64Data) {
+        try {
+          const response = await fetch(`data:;base64,${base64Data}`);
+          const decompressed = await new Response(
+            response.body.pipeThrough(new DecompressionStream('deflate-raw'))
+          ).text();
+          return decompressed;
+        } catch (error) {
+          console.error('Decompression failed:', error);
+          return null;
+        }
+      }
+
+      // Function to generate shareable URL with compression
+      async function generateShareableURL() {
         const specText = document.getElementById("spec-input").value.trim();
         if (!specText) {
           showMessage("Please paste a specification first", "error");
@@ -457,22 +490,47 @@
         }
 
         try {
-          // URL encode the specification directly
-          const encodedSpec = encodeURIComponent(specText);
+          // Try compression first
+          const compressedData = await compressData(specText);
           const currentURL = window.location.href.split("?")[0];
-          const shareableURL = `${currentURL}?spec=${encodedSpec}`;
+          
+          let shareableURL;
+          let compressionInfo = "";
+
+          if (compressedData) {
+            // Calculate compression ratio
+            const originalSize = new Blob([specText]).size;
+            const compressedSize = new Blob([compressedData]).size;
+            const compressionRatio = Math.round((1 - compressedSize / originalSize) * 100);
+            
+            // Use compressed version if it's actually smaller
+            if (compressedSize < originalSize) {
+              shareableURL = `${currentURL}?c=${encodeURIComponent(compressedData)}`;
+              compressionInfo = ` (${compressionRatio}% smaller)`;
+            } else {
+              // Fall back to uncompressed if compression didn't help
+              const encodedSpec = encodeURIComponent(specText);
+              shareableURL = `${currentURL}?spec=${encodedSpec}`;
+              compressionInfo = " (uncompressed - data not compressible)";
+            }
+          } else {
+            // Fall back to uncompressed if compression failed
+            const encodedSpec = encodeURIComponent(specText);
+            shareableURL = `${currentURL}?spec=${encodedSpec}`;
+            compressionInfo = " (uncompressed - compression failed)";
+          }
 
           // Display the URL
-          displayShareableURL(shareableURL);
+          displayShareableURL(shareableURL, compressionInfo);
 
-          showMessage("Shareable URL generated successfully!", "success");
+          showMessage("Shareable URL generated successfully!" + compressionInfo, "success");
         } catch (error) {
           showMessage("Error generating URL: " + error.message, "error");
         }
       }
 
       // Function to display shareable URL
-      function displayShareableURL(url) {
+      function displayShareableURL(url, compressionInfo = "") {
         // Remove existing URL display if any
         const existingDisplay = document.querySelector(".url-display");
         if (existingDisplay) {
@@ -484,9 +542,13 @@
         urlDisplay.className = "url-display";
         urlDisplay.innerHTML = `
                     <h4>🔗 Shareable URL Generated!</h4>
-                    <p>Copy this URL to share your API specification:</p>
+                    <p>Copy this URL to share your API specification${compressionInfo}:</p>
                     <input type="text" value="${url}" readonly>
                     <button class="copy-btn" onclick="copyToClipboard('${url}')">Copy URL</button>
+                    <p style="margin-top: 10px; font-size: 0.85em; color: #666;">
+                        <strong>URL Length:</strong> ${url.length} characters
+                        ${url.includes('?c=') ? '<br><strong>🗜️ Compressed:</strong> Uses deflate-raw compression to reduce URL size' : ''}
+                    </p>
                 `;
 
         // Insert after the spec input container
@@ -571,13 +633,40 @@
       }
 
       // Function to load specification from URL parameters
-      function loadSpecFromURL() {
+      async function loadSpecFromURL() {
         const urlParams = new URLSearchParams(window.location.search);
         const specParam = urlParams.get("spec");
+        const compressedParam = urlParams.get("c");
 
-        if (specParam) {
+        if (compressedParam) {
+          // Handle compressed specification
           try {
-            // Decode the specification directly from URL
+            showMessage("Decompressing specification...", "success");
+            const decodedCompressed = decodeURIComponent(compressedParam);
+            const decompressedSpec = await decompressData(decodedCompressed);
+            
+            if (decompressedSpec) {
+              document.getElementById("spec-input").value = decompressedSpec;
+              loadSpecFromText(decompressedSpec);
+              showMessage(
+                "Compressed specification loaded from URL successfully! 🗜️",
+                "success"
+              );
+            } else {
+              showMessage(
+                "Error: Failed to decompress specification from URL",
+                "error"
+              );
+            }
+          } catch (error) {
+            showMessage(
+              "Error decompressing specification from URL: " + error.message,
+              "error"
+            );
+          }
+        } else if (specParam) {
+          // Handle uncompressed specification (legacy support)
+          try {
             const decodedSpec = decodeURIComponent(specParam);
             document.getElementById("spec-input").value = decodedSpec;
             loadSpecFromText(decodedSpec);
@@ -595,9 +684,9 @@
       }
 
       // Event listeners
-      window.onload = function () {
+      window.onload = async function () {
         // Check if specification is provided via URL
-        loadSpecFromURL();
+        await loadSpecFromURL();
 
         // Add event listeners
         document
